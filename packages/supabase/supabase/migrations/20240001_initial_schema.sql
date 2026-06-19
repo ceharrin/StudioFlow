@@ -5,7 +5,7 @@ create extension if not exists "uuid-ossp";
 -- STUDIOS (tenant root)
 -- ============================================================
 create table studios (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   name        text not null,
   slug        text not null unique,
   owner_id    uuid not null references auth.users(id) on delete restrict,
@@ -18,7 +18,7 @@ create table studios (
 -- PROFILES (extends auth.users)
 -- ============================================================
 create table profiles (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null unique references auth.users(id) on delete cascade,
   studio_id   uuid references studios(id) on delete set null,
   role        text not null check (role in ('owner', 'staff', 'customer')),
@@ -36,7 +36,7 @@ create index profiles_user_id_idx on profiles(user_id);
 -- DEPENDENTS (minors linked to a guardian profile)
 -- ============================================================
 create table dependents (
-  id           uuid primary key default uuid_generate_v4(),
+  id           uuid primary key default gen_random_uuid(),
   studio_id    uuid not null references studios(id) on delete cascade,
   guardian_id  uuid not null references profiles(id) on delete cascade,
   full_name    text not null,
@@ -52,7 +52,7 @@ create index dependents_guardian_id_idx on dependents(guardian_id);
 -- SERVICES (lesson types / class types)
 -- ============================================================
 create table services (
-  id                uuid primary key default uuid_generate_v4(),
+  id                uuid primary key default gen_random_uuid(),
   studio_id         uuid not null references studios(id) on delete cascade,
   name              text not null,
   duration_minutes  int not null check (duration_minutes > 0),
@@ -67,7 +67,7 @@ create index services_studio_id_idx on services(studio_id);
 -- AVAILABILITY BLOCKS (owner defines when they're available)
 -- ============================================================
 create table availability_blocks (
-  id                    uuid primary key default uuid_generate_v4(),
+  id                    uuid primary key default gen_random_uuid(),
   studio_id             uuid not null references studios(id) on delete cascade,
   staff_id              uuid references profiles(id) on delete set null,
   service_id            uuid references services(id) on delete set null,
@@ -90,7 +90,7 @@ create index availability_blocks_studio_id_idx on availability_blocks(studio_id)
 -- SESSIONS (individual bookable time slots)
 -- ============================================================
 create table sessions (
-  id             uuid primary key default uuid_generate_v4(),
+  id             uuid primary key default gen_random_uuid(),
   studio_id      uuid not null references studios(id) on delete cascade,
   service_id     uuid not null references services(id) on delete restrict,
   staff_id       uuid references profiles(id) on delete set null,
@@ -117,7 +117,7 @@ create index sessions_staff_id_idx on sessions(staff_id);
 -- RECURRING ENROLLMENTS (standing weekly appointments)
 -- ============================================================
 create table recurring_enrollments (
-  id                uuid primary key default uuid_generate_v4(),
+  id                uuid primary key default gen_random_uuid(),
   studio_id         uuid not null references studios(id) on delete cascade,
   student_id        uuid references profiles(id) on delete set null,
   dependent_id      uuid references dependents(id) on delete set null,
@@ -147,7 +147,7 @@ alter table sessions
 -- BOOKINGS
 -- ============================================================
 create table bookings (
-  id            uuid primary key default uuid_generate_v4(),
+  id            uuid primary key default gen_random_uuid(),
   studio_id     uuid not null references studios(id) on delete cascade,
   session_id    uuid not null references sessions(id) on delete cascade,
   customer_id   uuid not null references profiles(id) on delete cascade,
@@ -191,7 +191,7 @@ for each row execute function update_session_booked_count();
 -- MAKEUP CREDITS
 -- ============================================================
 create table makeup_credits (
-  id                 uuid primary key default uuid_generate_v4(),
+  id                 uuid primary key default gen_random_uuid(),
   studio_id          uuid not null references studios(id) on delete cascade,
   student_id         uuid references profiles(id) on delete set null,
   dependent_id       uuid references dependents(id) on delete set null,
@@ -210,7 +210,7 @@ create index makeup_credits_studio_id_idx on makeup_credits(studio_id);
 -- LESSON NOTES
 -- ============================================================
 create table lesson_notes (
-  id                    uuid primary key default uuid_generate_v4(),
+  id                    uuid primary key default gen_random_uuid(),
   studio_id             uuid not null references studios(id) on delete cascade,
   session_id            uuid not null references sessions(id) on delete cascade,
   student_id            uuid references profiles(id) on delete set null,
@@ -232,7 +232,7 @@ create index lesson_notes_session_id_idx on lesson_notes(session_id);
 -- CUSTOMER NOTES (general, not per-session)
 -- ============================================================
 create table customer_notes (
-  id                uuid primary key default uuid_generate_v4(),
+  id                uuid primary key default gen_random_uuid(),
   studio_id         uuid not null references studios(id) on delete cascade,
   customer_id       uuid not null references profiles(id) on delete cascade,
   author_id         uuid not null references profiles(id) on delete restrict,
@@ -249,7 +249,7 @@ create index customer_notes_customer_id_idx on customer_notes(customer_id);
 -- MESSAGES + RECIPIENTS
 -- ============================================================
 create table messages (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   studio_id   uuid not null references studios(id) on delete cascade,
   sender_id   uuid not null references profiles(id) on delete restrict,
   subject     text not null,
@@ -260,7 +260,7 @@ create table messages (
 create index messages_studio_id_idx on messages(studio_id);
 
 create table message_recipients (
-  id            uuid primary key default uuid_generate_v4(),
+  id            uuid primary key default gen_random_uuid(),
   message_id    uuid not null references messages(id) on delete cascade,
   recipient_id  uuid not null references profiles(id) on delete cascade,
   read_at       timestamptz,
@@ -273,7 +273,7 @@ create index message_recipients_recipient_id_idx on message_recipients(recipient
 -- WAIVERS + SIGNATURES
 -- ============================================================
 create table waivers (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   studio_id   uuid not null references studios(id) on delete cascade,
   title       text not null,
   content     text not null,
@@ -285,7 +285,7 @@ create table waivers (
 create index waivers_studio_id_idx on waivers(studio_id);
 
 create table waiver_signatures (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   waiver_id       uuid not null references waivers(id) on delete cascade,
   signer_id       uuid not null references profiles(id) on delete cascade,
   dependent_id    uuid references dependents(id) on delete set null,
