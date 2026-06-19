@@ -1,12 +1,27 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import type { Metadata } from "next"
 import { createClient } from "../../lib/supabase/server"
 import SignOutButton from "../../components/SignOutButton"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return {}
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("studios(name)")
+    .eq("user_id", user.id)
+    .single()
+  const name = (profile?.studios as any)?.name
+  return { title: { absolute: name ?? "Dashboard" } }
+}
 
 const nav = [
   { href: "/dashboard", label: "Today" },
   { href: "/dashboard/schedule", label: "Schedule" },
   { href: "/dashboard/students", label: "Students" },
+  { href: "/dashboard/activities", label: "Activities" },
   { href: "/dashboard/messages", label: "Messages" },
   { href: "/dashboard/settings", label: "Settings" },
 ]
@@ -46,7 +61,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </Link>
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-100 space-y-1">
+        <div className="p-4 pb-16 border-t border-gray-100 space-y-1">
           <p className="text-xs font-medium text-gray-700 truncate">{profile?.full_name}</p>
           <SignOutButton />
         </div>

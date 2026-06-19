@@ -1,0 +1,41 @@
+import { createClient } from "../../../lib/supabase/server"
+import { toggleService } from "../../actions/services"
+import AddServiceForm from "./AddServiceForm"
+
+export default async function ActivitiesPage() {
+  const supabase = await createClient()
+  const { data: services } = await supabase
+    .from("services")
+    .select("id, name, duration_minutes, color, active")
+    .order("name")
+
+  return (
+    <div className="p-8 max-w-3xl">
+      <h1 className="text-2xl font-bold text-gray-900 mb-8">Activities</h1>
+
+      <section className="bg-white rounded-xl border border-gray-200 p-5">
+        <ul className="divide-y divide-gray-100 mb-5">
+          {services?.map((s) => (
+            <li key={s.id} className="flex items-center gap-3 py-3">
+              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: s.color }} />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900">{s.name}</p>
+                <p className="text-xs text-gray-400">{s.duration_minutes} min</p>
+              </div>
+              <form action={async () => { "use server"; await toggleService(s.id, !s.active) }}>
+                <button className={`text-xs px-3 py-1 rounded-full font-medium ${s.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400"}`}>
+                  {s.active ? "Active" : "Inactive"}
+                </button>
+              </form>
+            </li>
+          ))}
+          {services?.length === 0 && (
+            <p className="text-sm text-gray-400 py-3">No activities yet</p>
+          )}
+        </ul>
+
+        <AddServiceForm />
+      </section>
+    </div>
+  )
+}

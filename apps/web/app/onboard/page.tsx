@@ -130,10 +130,10 @@ export default function OnboardPage() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center overflow-hidden border-2 border-dashed border-indigo-300 hover:border-indigo-500 transition-colors flex-shrink-0"
+                className="relative w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center overflow-hidden border-2 border-dashed border-indigo-300 hover:border-indigo-500 transition-colors flex-shrink-0"
               >
                 {avatarPreview
-                  ? <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
+                  ? <img src={avatarPreview} alt="Avatar" className="absolute inset-0 w-full h-full object-cover rounded-full" />
                   : <span className="text-3xl text-indigo-400">+</span>
                 }
               </button>
