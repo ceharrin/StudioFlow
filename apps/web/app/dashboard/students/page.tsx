@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { createClient } from "../../../lib/supabase/server"
+import InviteStudentForm from "./InviteStudentForm"
 
 export default async function StudentsPage() {
   const supabase = await createClient()
@@ -10,13 +11,16 @@ export default async function StudentsPage() {
     .order("full_name")
 
   return (
-    <div className="p-8">
+    <div className="p-8 max-w-3xl">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold text-gray-900">Students</h1>
-        <span className="text-sm text-gray-500">{students?.length ?? 0} total</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-gray-500">{students?.length ?? 0} total</span>
+          <InviteStudentForm />
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden max-w-3xl">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {students?.length === 0 && (
           <p className="text-center text-gray-400 py-16">No students yet</p>
         )}
