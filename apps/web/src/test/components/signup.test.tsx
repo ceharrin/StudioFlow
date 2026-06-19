@@ -33,7 +33,7 @@ describe("SignupPage", () => {
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: "jane@example.com" } })
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "password123" } })
     fireEvent.click(screen.getByRole("button", { name: /create account/i }))
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/onboard"))
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/verify-email?email=jane%40example.com"))
   })
 
   it("shows error message on failed signup", async () => {

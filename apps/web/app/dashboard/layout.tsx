@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "../../lib/supabase/server"
+import SignOutButton from "../../components/SignOutButton"
 
 const nav = [
   { href: "/dashboard", label: "Today" },
@@ -45,8 +46,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </Link>
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-100">
-          <p className="text-xs text-gray-500 truncate">{profile?.full_name}</p>
+        <div className="p-4 border-t border-gray-100 space-y-1">
+          <p className="text-xs font-medium text-gray-700 truncate">{profile?.full_name}</p>
+          <SignOutButton />
         </div>
       </aside>
       <main className="flex-1 overflow-auto">{children}</main>
