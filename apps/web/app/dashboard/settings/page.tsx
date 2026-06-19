@@ -8,7 +8,7 @@ export default async function SettingsPage() {
   const { data: { user } } = await supabase.auth.getUser()
   const { data: profile } = await supabase
     .from("profiles")
-    .select("studio_id, studios(name, slug)")
+    .select("studio_id, studios(name, description, phone, website, address)")
     .eq("user_id", user!.id)
     .single()
 
@@ -27,8 +27,11 @@ export default async function SettingsPage() {
       <section className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
         <h2 className="font-semibold text-gray-900 mb-4">Studio</h2>
         <div className="space-y-1 text-sm text-gray-700">
-          <p><span className="text-gray-400 w-16 inline-block">Name</span>{studio?.name}</p>
-          <p><span className="text-gray-400 w-16 inline-block">Slug</span>{studio?.slug}</p>
+          <p><span className="text-gray-400 w-24 inline-block">Name</span>{studio?.name}</p>
+          {studio?.description && <p><span className="text-gray-400 w-24 inline-block">Description</span>{studio.description}</p>}
+          {studio?.phone && <p><span className="text-gray-400 w-24 inline-block">Phone</span>{studio.phone}</p>}
+          {studio?.website && <p><span className="text-gray-400 w-24 inline-block">Website</span>{studio.website}</p>}
+          {studio?.address && <p><span className="text-gray-400 w-24 inline-block">Address</span>{studio.address}</p>}
         </div>
       </section>
 

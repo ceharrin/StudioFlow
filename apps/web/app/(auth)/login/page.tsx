@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { createClient } from "../../../lib/supabase/client"
@@ -64,6 +65,10 @@ export default function LoginPage() {
               {loading ? "Signing in…" : "Sign In"}
             </button>
           </form>
+          <p className="text-center text-sm text-gray-500 mt-6">
+            New to StudioFlow?{" "}
+            <Link href="/signup" className="text-indigo-600 font-medium hover:underline">Create an account</Link>
+          </p>
         </div>
       </div>
     </div>

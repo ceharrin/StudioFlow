@@ -13,15 +13,17 @@ const nav = [
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect("/(auth)/login")
+  if (!user) redirect("/login")
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, role, studios(name)")
+    .select("full_name, role, studio_id, studios(name)")
     .eq("user_id", user.id)
     .single()
 
-  if (profile?.role !== "owner" && profile?.role !== "staff") redirect("/")
+  if (!profile) redirect("/onboard")
+  if (!profile.studio_id) redirect("/onboard")
+  if (profile.role !== "owner" && profile.role !== "staff") redirect("/")
 
   const studioName = (profile?.studios as any)?.name ?? "Studio"
 
